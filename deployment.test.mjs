@@ -6,6 +6,8 @@ import { spawn } from 'node:child_process';
 import { createApp } from './server.mjs';
 import { openSnapshotStorage } from './snapshot-storage.mjs';
 import { persistentMountFor } from './check-mount.mjs';
+import { ROLES } from './game-data.mjs';
+import { ROLE_PRESENTATION, portraitPath } from './role-presentation.mjs';
 const temp=()=>mkdtempSync(join(process.cwd(),'.qa-deploy-'));
 const waitChild=child=>new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>resolve({code,signal}));});
 async function listen(options){const app=createApp(options);await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));return{app,origin:'http://127.0.0.1:'+app.server.address().port};}
@@ -27,7 +29,7 @@ test('损坏快照拒绝启动，绝不悄悄清空玩家数据',()=>{
 });
 
 test('生产反向代理只允许显式公开源；Secure Cookie和健康检查适配',async()=>{
-  const dir=temp();const publicOrigin='https://moon.example.com';const shared=await listen({dataDir:dir,storageDriver:'snapshot',secure:true,publicOrigin,adminPassword:'test-password-2026',clockInterval:0});
+  const dir=temp();const publicOrigin='https://moon.example.com';const shared=await listen({dataDir:dir,storageDriver:'snapshot',secure:true,publicOrigin,adminPassword:'test-password-2026',devPasscode:'',clockInterval:0});
   try {
     const response=await fetch(shared.origin+'/');assert.match(response.headers.get('set-cookie'),/HttpOnly.*Secure/);assert.match(response.headers.get('content-security-policy'),/frame-ancestors 'none'/);
     const cookie=response.headers.get('set-cookie').split(';')[0];
@@ -38,7 +40,15 @@ test('生产反向代理只允许显式公开源；Secure Cookie和健康检查�
     const lobby=await (await fetch(shared.origin+'/api/lobby',{headers:{cookie}})).json();assert.equal(lobby.rooms.find(r=>r.id==='wolf-1').joined,true);
     const other=await (await fetch(shared.origin+'/api/lobby')).json();assert.ok(other.rooms.every(r=>!r.joined));
     assert.equal((await fetch(shared.origin+'/healthz')).status,200);
-    for(const path of ['/favicon.svg','/manifest.webmanifest','/assets/wolf.webp','/assets/knight.webp','/assets/mooncat.webp','/learning.mjs','/learning-data.mjs'])assert.equal((await fetch(shared.origin+path)).status,200,path);
+    for(const path of ['/assets/dawn-forest.webp','/assets/avalon-lake.webp','/table-effects.mjs','/favicon.svg','/manifest.webmanifest','/assets/wolf.webp','/assets/knight.webp','/assets/mooncat.webp','/learning.mjs','/learning-data.mjs','/role-presentation.mjs'])assert.equal((await fetch(shared.origin+path)).status,200,path);
+    assert.deepEqual(Object.keys(ROLE_PRESENTATION).sort(), Object.keys(ROLES).sort());
+    for (const role of Object.keys(ROLES)) {
+      const portrait = await fetch(shared.origin + portraitPath(role), { method: 'HEAD' });
+      assert.equal(portrait.status, 200);
+      assert.equal(portrait.headers.get('content-type'), 'image/webp');
+      assert.ok(Number(portrait.headers.get('content-length')) < 50_000, role);
+    }
+    assert.deepEqual(await (await fetch(shared.origin + '/api/dev/status')).json(), { enabled: false, authenticated: false });
     for(const path of ['/data/moon-table.snapshot.json','/.env','/snapshot-storage.mjs','/rules.mjs'])assert.equal((await fetch(shared.origin+path)).status,404,path);
   } finally {await shared.app.close();rmSync(dir,{recursive:true,force:true});}
 });

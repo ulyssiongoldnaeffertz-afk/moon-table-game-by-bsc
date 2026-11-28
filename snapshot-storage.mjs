@@ -6,8 +6,9 @@ import { randomUUID } from 'node:crypto';
 
 export function openSnapshotStorage(directory) {
   const path = join(directory, 'moon-table.snapshot.json');
-  let state = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : { format: 1, rooms: {}, matches: {}, seats: {} };
+  let state = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : { format: 1, rooms: {}, matches: {}, seats: {}, avalonPlayed: {} };
   if (state.format !== 1 || !state.rooms || !state.matches || !state.seats) throw new Error('持久化快照格式错误，请从备份恢复。');
+  if (!state.avalonPlayed || typeof state.avalonPlayed !== 'object') state.avalonPlayed = {};
   const copy = value => value == null ? value : structuredClone(value);
   const allowed = (record, device, admin) => admin || (device && record.players.some(p => state.seats[p.id] === device));
   function persist(next) {
@@ -30,12 +31,23 @@ export function openSnapshotStorage(directory) {
   if (!existsSync(path)) persist(state);
   return {
     load(id) { return copy(state.rooms[id] ?? null); },
-    save(room, archive) {
-      const next = structuredClone(state);
-      next.rooms[room.id] = room;
-      for (const seat of room.seats) next.seats[seat.id] = seat.device;
-      if (archive && !next.matches[archive.id]) next.matches[archive.id] = archive;
+    save(room, archive, departures = [], startedAvalon = false) {
+      const next = { ...state, rooms: { ...state.rooms }, seats: { ...state.seats } };
+      for (const changed of [...departures, room]) {
+        next.rooms[changed.id] = copy(changed);
+        for (const seat of changed.seats) next.seats[seat.id] = seat.device;
+      }
+      if (archive && !state.matches[archive.id]) next.matches = { ...state.matches, [archive.id]: copy(archive) };
+      if (startedAvalon) {
+        next.avalonPlayed = { ...state.avalonPlayed };
+        for (const seat of room.seats) next.avalonPlayed[seat.device] ??= room.game.startedAt;
+      }
       persist(next);
+    },
+    hasPlayedAvalon(device) {
+      if (!device) return false;
+      if (Object.hasOwn(state.avalonPlayed, device)) return true;
+      return Object.values(state.matches).some(r => r.type === 'avalon' && r.players.some(p => state.seats[p.id] === device));
     },
     list(device, admin, offset) {
       const sorted = Object.values(state.matches).filter(r => allowed(r, device, admin))
@@ -48,7 +60,7 @@ export function openSnapshotStorage(directory) {
       const record = state.matches[id];
       return record && allowed(record, device, admin) ? copy(record) : null;
     },
-    health() { if (existsSync(path)) JSON.parse(readFileSync(path, 'utf8')); },
+    health() { JSON.parse(readFileSync(path, 'utf8')); },
     close() {}
   };
 }

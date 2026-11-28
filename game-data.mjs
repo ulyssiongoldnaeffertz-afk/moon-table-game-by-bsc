@@ -40,21 +40,21 @@ export const AVALON_PRESETS = {
 export const ROLES = {
   wolf: {
     name: '狼人', side: '狼人', sign: '☾',
-    ability: '认识狼队。每夜可私聊、选择并锁定一张刀票。',
-    goal: '完成本局所选的屠城或屠边胜利条件。',
+    ability: '认识狼队。每夜可私聊、选择并锁定一张刀票；白天可选择自爆跳过当天。',
+    goal: '完成本局所选的屠城、屠边或不可逆绑票胜利条件。',
     how: '第一阶段选目标，队内可见暂选和锁票状态。提交后可以继续聊天。',
     tip: '锁定后无法改票。未锁定的暂选按弃权处理。'
   },
   villager: {
     name: '平民', side: '好人', sign: '◈',
-    ability: '白天发言并参加放逐投票。夜间可完成本机练习。',
+    ability: '白天发言并参加放逐投票。夜间可浏览角色引导与月下小课堂。',
     goal: '通过发言和投票放逐所有狼人。',
-    how: '夜间打开策略、术语或案例。白天听完发言再决定投票。',
+    how: '夜间无需技能操作，白天听完发言再决定投票。',
     tip: '记录可复核的发言和票型，区分事实与推测。'
   },
   seer: {
     name: '预言家', side: '好人', sign: '✧',
-    ability: '每夜查验一名活人，结果只有阵营。',
+    ability: '每晚可以查验一名存活玩家，看看对方是不是狼人。',
     goal: '把可核验的查验信息带给好人并放逐狼人。',
     how: '第一阶段选目标，确认锁定后查看阵营。查验记录可在身份页重看。',
     tip: '看到好人阵营时，仍无法得知对方的具体职业。'
@@ -75,10 +75,10 @@ export const ROLES = {
   },
   hunter: {
     name: '猎人', side: '好人', sign: '✦',
-    ability: '被狼刀击杀或白天被放逐时可带走一名目标。',
+    ability: '被狼刀击杀、白天被放逐或被另一名猎人带走时，均可翻牌开枪带走一名目标。',
     goal: '根据发言和票型谨慎选择目标，帮助好人放逐狼人。',
-    how: '看到开枪资格后选择目标或放弃。夜间预提交的结果在天亮公布。',
-    tip: '毒死与被猎人带走都无法触发技能。没有提交的夜间开枪视为放弃。'
+    how: '夜间无需提前操作。天亮公布死讯或白天出局后，系统宣布翻牌并现场选择开枪目标或放弃。',
+    tip: '仅被女巫毒杀时无法开枪；被另一名猎人开枪带走时同样可以翻牌反击。'
   },
   merlin: {
     name: '梅林', side: '好人', sign: '✧',
@@ -96,35 +96,35 @@ export const ROLES = {
   },
   percival: {
     name: '派西维尔', side: '好人', sign: '⬡',
-    ability: '看到梅林候选座位。有莫甘娜时会看到两名候选。',
+    ability: '开局能看到梅林。如果莫甘娜也在场，你会看到两个人，需要自己判断谁是梅林。',
     goal: '辨别真梅林，协助完成三次任务并保护梅林。',
     how: '结合提名和失败牌数量判断候选。',
     tip: '候选列表按座位展示，顺序不代表身份。'
   },
   assassin: {
     name: '刺客', side: '邪恶', sign: '✦',
-    ability: '认识可互认的坏人。三次任务成功后拥有一次刺杀机会。',
+    ability: '除了奥伯伦，你知道谁是你的同伙。好人完成三次任务后，你有一次机会刺杀梅林。',
     goal: '促成三次失败、五次连续否决，或在刺杀阶段命中梅林。',
     how: '入队可出成功或失败牌。刺杀时选一名其他玩家并确认。',
     tip: '刺杀确认后立即结算。'
   },
   minion: {
     name: '莫德雷德的爪牙', side: '邪恶', sign: '◆',
-    ability: '认识除奥伯伦外的邪恶同伴，可在任务中出失败牌。',
+    ability: '除了奥伯伦，你知道谁是你的同伙。做任务时可以出失败牌。',
     goal: '协助邪恶阵营赢得对局。',
     how: '查看同伴，投票并在入队后秘密出牌。',
     tip: '失败牌只公布数量，观察队伍组成再决定出牌。'
   },
   morgana: {
     name: '莫甘娜', side: '邪恶', sign: '❖',
-    ability: '在派西维尔的情报中与梅林一起出现，认识可互认的坏人。',
+    ability: '派西维尔会同时看到你和梅林。除了奥伯伦，你知道谁是你的同伙。',
     goal: '误导派西维尔并帮助邪恶阵营取胜。',
     how: '利用提名和讨论建立可信的发言，入队可出成功或失败牌。',
     tip: '派西维尔无法通过候选名单的顺序分辨梅林。'
   },
   mordred: {
     name: '莫德雷德', side: '邪恶', sign: '⬡',
-    ability: '避开梅林的初始情报，认识除奥伯伦外的邪恶同伴。',
+    ability: '梅林认不出你。除了奥伯伦，你知道谁是你的同伙。',
     goal: '利用信息差帮助邪恶阵营取胜。',
     how: '在提名、组队投票和任务中行动，入队可出失败牌。',
     tip: '任务票统计仍可能让玩家推断你的阵营。'
@@ -192,7 +192,7 @@ export const PRACTICE = {
   hunter: {
     background: '猎人的技能只在符合特定死亡原因时出现。',
     tactic: '提前从公开发言和投票中列出最可疑的对象，也保留放弃的选择。',
-    mistake: '把狼刀暂选当作死亡，或在没有足够线索时随意带人。',
+    mistake: '以为被女巫毒死也能开枪，或在没有足够线索时随意带人。',
     term: '放逐', meaning: '白天投票结算后的出局',
     case: '同一晚你同时中了狼刀和女巫毒药。',
     options: ['可以开枪一次', '能开枪两次', '毒药优先，不能开枪'],
@@ -204,9 +204,9 @@ export const PRACTICE = {
 export const PHASE_NAMES = {
   sheriff_signup:'警长报名',sheriff_speech:'警上发言',sheriff_vote:'警长投票',sheriff_pk_speech:'警长PK发言',sheriff_pk_vote:'警长PK投票',badge_transfer:'警徽移交',last_words:'遗言阶段',lady_lake:'湖中仙女',lady_result:'仙女私有结果',
   identity: '查看身份',
-  night_one: '夜间第一阶段', night_two: '夜间第二阶段', night_three: '夜间确认',
+  night_one: '夜间第一阶段', night_two: '夜间第二阶段', night_three: '夜间确认', night_wait: '静候天亮',
   dawn: '天亮播报', discussion: '白天讨论', day_vote: '放逐投票',
-  pk_discussion: '平票 PK 发言', pk_vote: 'PK 投票', day_hunter: '猎人结算',
+  pk_discussion: '平票 PK 发言', pk_vote: 'PK 投票', day_hunter: '猎人翻牌开枪',
   day_result: '放逐结算',
   nomination: '队长提名', team_vote: '组队投票', mission: '任务出牌',
   mission_result: '任务结算', assassination: '刺杀梅林',
@@ -214,6 +214,6 @@ export const PHASE_NAMES = {
 };
 
 export const ROOM_STATUS = {
-  idle: '空闲', waiting: '等待玩家', ready: '等待准备', playing: '游戏进行中',
+  idle: '空闲', waiting: '等待玩家', ready: '已就绪', playing: '游戏进行中',
   ended: '游戏已结束', resetting: '重置中'
 };

@@ -1,11 +1,13 @@
 // The learning deck is entirely client-side. It never submits a game action.
 const opaque = value => { let n=2166136261; for(const c of value) n=Math.imul(n^c.codePointAt(0),16777619); return (n>>>0).toString(36); };
-const random = () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+const random = () => (globalThis.crypto?.getRandomValues ? globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 : Math.random());
+const STORAGE_KEY = 'moon.learning.v3';
+
 export function createLearningDeck({ rng=random, storage=null }={}) {
   let state={};
-  try { state=JSON.parse(storage?.getItem('moon.learning.v2') || '{}'); } catch {}
+  try { state=JSON.parse(storage?.getItem(STORAGE_KEY) || '{}'); } catch {}
   if (!state || typeof state!=='object' || Array.isArray(state)) state={};
-  const save=()=>{try { storage?.setItem('moon.learning.v2',JSON.stringify(state)); } catch {}};
+  const save=()=>{try { storage?.setItem(STORAGE_KEY,JSON.stringify(state)); } catch {}};
   return {
     draw(key, items, context, renew=false) {
       if (!items?.length) throw new Error('学习文本池不能为空');
@@ -28,6 +30,7 @@ export function createLearningDeck({ rng=random, storage=null }={}) {
     }
   };
 }
+
 export function shuffledOptions(question, rng=random) {
   const entries=question.options.map((text,index)=>({text,correct:index===question.answer}));
   for(let i=entries.length-1;i>0;i--) {const j=Math.floor(rng()*(i+1));[entries[i],entries[j]]=[entries[j],entries[i]];}
